@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\CsvExportController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\SearchController;
+use App\Http\Controllers\InvoicePdfController;
 use App\Http\Controllers\InvoicePrintController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\PaymentProofController;
@@ -11,11 +12,13 @@ use App\Http\Controllers\Portal\OverviewController;
 use App\Http\Controllers\ProjectFileController;
 use App\Http\Controllers\Public\PublicCurrencyController;
 use App\Http\Controllers\Public\PublicPageController;
+use App\Http\Controllers\Public\RobotsController;
 use App\Http\Controllers\Public\SitemapController;
 use App\Http\Controllers\QuotationPrintController;
 use App\Http\Controllers\TicketScreenshotController;
 use App\Http\Controllers\Webhooks\GithubWebhookController;
 use App\Http\Middleware\RequireAdminTwoFactor;
+use App\Http\Middleware\RequirePasswordChange;
 use App\Livewire\Admin\Activity\Index as ActivityIndex;
 use App\Livewire\Admin\Billing\Index as BillingIndex;
 use App\Livewire\Admin\Leads\Index as LeadsIndex;
@@ -41,8 +44,9 @@ use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Support\Facades\Route;
 
 // Etalase publik default (ID) & SEO sitemap (Tahap 6).
-Route::get('/', [PublicPageController::class, 'home'])->name('home');
+Route::get('/', [PublicPageController::class, 'root'])->name('home');
 Route::get('sitemap.xml', SitemapController::class)->name('sitemap');
+Route::get('robots.txt', RobotsController::class)->name('robots');
 Route::post('public/currency/{currency}', PublicCurrencyController::class)->name('public.currency');
 
 // Etalase publik bilingual berprefiks /id dan /en (T6-01 s.d. T6-10).
@@ -69,6 +73,9 @@ Route::get('files/{file}', ProjectFileController::class)
 Route::get('invoices/{invoice}/print', InvoicePrintController::class)
     ->middleware(['auth', 'verified'])
     ->name('admin.invoices.print');
+Route::get('invoices/{invoice}/pdf', InvoicePdfController::class)
+    ->middleware(['auth', 'verified'])
+    ->name('admin.invoices.pdf');
 Route::get('quotations/{quotation}/print', QuotationPrintController::class)
     ->middleware(['auth', 'verified'])
     ->name('quotations.print');
@@ -96,7 +103,7 @@ Route::middleware(['auth', 'verified'])->get('dashboard', function () {
 })->name('dashboard');
 
 // Area kerja internal: admin & staf.
-Route::middleware(['auth', 'verified', 'can:access-internal', RequireAdminTwoFactor::class])
+Route::middleware(['auth', 'verified', 'can:access-internal', RequirePasswordChange::class, RequireAdminTwoFactor::class])
     ->prefix('admin')
     ->name('admin.')
     ->group(function () {
@@ -141,11 +148,11 @@ Route::middleware(['auth', 'verified', 'can:access-portal'])
         Route::livewire('notifications', PortalNotifications::class)->name('notifications');
     });
 
-// Halaman contoh komponen (hanya lokal/testing).
+// Styleguide komponen (T0-12): hanya local/testing; di staging/produksi rutenya tidak terdaftar (404).
 if (app()->environment(['local', 'testing'])) {
-    Route::view('design-system', 'design-system.demo')
+    Route::view('styleguide', 'design-system.demo')
         ->middleware(['auth', 'verified'])
-        ->name('design-system');
+        ->name('styleguide');
 }
 
 require __DIR__.'/settings.php';

@@ -1,7 +1,10 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Providers;
 
+use App\Contracts\InvoicePdfRenderer;
 use App\Contracts\WhatsappGateway;
 use App\Events\DownPaymentInvoiceIssued;
 use App\Events\InvoiceIssued;
@@ -29,6 +32,7 @@ use App\Policies\QuotationPolicy;
 use App\Policies\TicketPolicy;
 use App\Services\Notifier;
 use App\Services\OpsAlerts;
+use App\Services\Pdf\DompdfInvoiceRenderer;
 use App\Services\Whatsapp\HttpWhatsappGateway;
 use App\Services\Whatsapp\LogWhatsappGateway;
 use Carbon\CarbonImmutable;
@@ -50,6 +54,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        $this->app->bind(InvoicePdfRenderer::class, DompdfInvoiceRenderer::class);
+
         $this->app->bind(WhatsappGateway::class, fn () => match (config('services.whatsapp.driver')) {
             'http' => new HttpWhatsappGateway,
             default => new LogWhatsappGateway,
@@ -104,7 +110,13 @@ class AppServiceProvider extends ServiceProvider
     protected function configureDefaults(): void
     {
         Date::use(CarbonImmutable::class);
+
+        // Mode ketat (T0-10), aktif di non-produksi: menangkap N+1 (lazy loading), atribut yang
+        // diam-diam terbuang, dan akses atribut yang tidak ada. Di produksi tidak melempar galat.
         Model::shouldBeStrict(! app()->isProduction());
+        Model::preventLazyLoading(! app()->isProduction());
+        Model::preventSilentlyDiscardingAttributes(! app()->isProduction());
+        Model::preventAccessingMissingAttributes(! app()->isProduction());
 
         DB::prohibitDestructiveCommands(
             app()->isProduction(),

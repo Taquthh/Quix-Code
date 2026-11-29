@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Support;
 
 /** Daftar domain email sekali-pakai yang ditolak pada form prospek publik (T6-04). */

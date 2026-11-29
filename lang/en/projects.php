@@ -190,6 +190,8 @@ return [
         'project' => 'Project',
         'print_actions' => 'Invoice document actions',
         'save_pdf' => 'Print or save as PDF',
+        'download_pdf' => 'Download PDF',
+        'download_pdf_invoice' => 'Download PDF invoice :number',
         'document_footer' => 'This document was issued electronically as a project billing record.',
         'company_npwp' => 'Tax ID (NPWP)',
         'bank_details' => 'Payment destination',

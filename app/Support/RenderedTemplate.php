@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Support;
 
 /** Hasil render template notifikasi: subjek (email), paragraf, dan versi template yang dipakai (dicatat di log kirim). */

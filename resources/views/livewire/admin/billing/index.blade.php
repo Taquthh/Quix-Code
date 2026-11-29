@@ -45,6 +45,7 @@
                 <td class="text-right">
                     <div class="flex justify-end gap-2">
                         <flux:button size="sm" :href="route('admin.invoices.print', ['invoice' => $invoice->id])" target="_blank" rel="noopener noreferrer">{{ __('projects.invoice.print') }}</flux:button>
+                        <flux:button size="sm" :href="route('admin.invoices.pdf', ['invoice' => $invoice->id])">{{ __('projects.invoice.download_pdf') }}</flux:button>
                         <flux:button size="sm" variant="ghost" :href="route('admin.projects.invoices', ['project' => $invoice->project_id])" wire:navigate>{{ __('admin.billing.manage') }}</flux:button>
                     </div>
                 </td>

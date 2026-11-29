@@ -23,6 +23,7 @@
                 @foreach ($works as $work)
                     <article class="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-xs transition hover:border-emerald-300">
                         <div class="space-y-3">
+                            <x-public.cover :study="$work" :locale="$locale" class="mb-1 rounded-xl" />
                             <h2 class="font-heading text-lg font-semibold text-slate-900">
                                 <a href="{{ route('public.works.show', ['locale' => $locale, 'slug' => $work->slug]) }}" class="hover:text-emerald-700">
                                     {{ $work->localized('title', $locale) }}

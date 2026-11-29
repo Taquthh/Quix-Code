@@ -1,7 +1,10 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Models;
 
+use App\Concerns\Auditable;
 use App\Enums\ActivityAction;
 use App\Enums\Currency;
 use App\Enums\InvoiceStatus;
@@ -22,9 +25,15 @@ use LogicException;
 
 class Invoice extends Model
 {
-    use HasFactory, HasUlids;
+    use Auditable, HasFactory, HasUlids;
 
     protected $fillable = ['project_id', 'invoice_number', 'type', 'currency', 'amount', 'due_date', 'payment_method'];
+
+    /** @return array<string, ActivityAction> */
+    protected function auditedAttributes(): array
+    {
+        return ['amount' => ActivityAction::InvoiceAmountChanged];
+    }
 
     protected function casts(): array
     {

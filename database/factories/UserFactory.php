@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Database\Factories;
 
 use App\Enums\UserRole;
@@ -35,6 +37,7 @@ class UserFactory extends Factory
             'preferred_currency' => 'IDR',
             'whatsapp_opt_in' => false,
             'is_active' => true,
+            'must_change_password' => false,
             'role' => UserRole::Client,
             'is_available_for_projects' => true,
             'two_factor_secret' => null,

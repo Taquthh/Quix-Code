@@ -40,5 +40,8 @@ return [
         'invoice_reminded' => 'Pengingat invoice terkirim',
         'ticket_sla_breached' => 'Tiket melewati batas waktu balasan',
         'notification_template_updated' => 'Template notifikasi diperbarui',
+        'invoice_amount_changed' => 'Nominal invoice diubah',
+        'payment_amount_changed' => 'Nominal pembayaran diubah',
+        'quotation_total_changed' => 'Total quotation diubah',
     ],
 ];

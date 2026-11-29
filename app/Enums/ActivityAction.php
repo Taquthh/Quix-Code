@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Enums;
 
 /** Jenis perubahan penting yang dicatat di activity_logs (harga, status, invoice, tim). */
@@ -43,6 +45,9 @@ enum ActivityAction: string
     case InvoiceReminded = 'invoice_reminded';
     case TicketSlaBreached = 'ticket_sla_breached';
     case NotificationTemplateUpdated = 'notification_template_updated';
+    case InvoiceAmountChanged = 'invoice_amount_changed';
+    case PaymentAmountChanged = 'payment_amount_changed';
+    case QuotationTotalChanged = 'quotation_total_changed';
 
     public function label(): string
     {

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Models;
 
 use App\Enums\ActivityAction;
@@ -29,6 +31,7 @@ use Laravel\Passkeys\PasskeyAuthenticatable;
  * @property string $email
  * @property Carbon|null $email_verified_at
  * @property string $password
+ * @property bool $must_change_password
  * @property UserRole $role
  * @property string|null $whatsapp
  * @property bool $whatsapp_opt_in
@@ -58,6 +61,7 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
             'preferred_currency' => Currency::class,
             'whatsapp_opt_in' => 'boolean',
             'is_active' => 'boolean',
+            'must_change_password' => 'boolean',
             'is_available_for_projects' => 'boolean',
             'last_login_at' => 'datetime',
             'email_verified_at' => 'datetime',

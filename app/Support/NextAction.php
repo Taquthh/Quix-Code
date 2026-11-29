@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Support;
 
 /** Satu peringatan "aksi berikutnya" untuk klien di portal. Tidak memuat data sensitif selain nomor dan nominal invoice. */

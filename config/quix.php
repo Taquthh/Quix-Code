@@ -15,6 +15,17 @@ return [
     'whatsapp_consent_version' => env('QUIX_WHATSAPP_CONSENT_VERSION', '1'),
 
     /*
+    | Admin pertama untuk `db:seed --class=ProductionSeeder` (T1-13). Hanya dipakai bila belum ada admin.
+    | Kata sandi opsional: bila kosong, seeder membuat kata sandi acak dan menampilkannya sekali di konsol.
+    | Akun ini wajib mengganti kata sandi dan mengaktifkan 2FA saat login pertama.
+    */
+    'first_admin' => [
+        'name' => env('QUIX_ADMIN_NAME', 'Admin Quix'),
+        'email' => env('QUIX_ADMIN_EMAIL'),
+        'password' => env('QUIX_ADMIN_PASSWORD'),
+    ],
+
+    /*
     | Kontak dukungan yang tampil di halaman Bantuan portal (T4-13). Kosongkan bila tidak dipakai;
     | chat proyek tetap menjadi kanal utama. WhatsApp berupa nomor internasional tanpa tanda plus, mis. 628123456789.
     */
@@ -42,6 +53,16 @@ return [
     | notifications = email dan WhatsApp (T5-10); pdf = pembuatan dokumen. Urutan = prioritas worker.
     */
     'queues' => ['critical', 'default', 'notifications', 'pdf'],
+
+    /* PDF dokumen (T2-06): disk privat tempat PDF invoice disimpan. */
+    'pdf' => [
+        'disk' => env('QUIX_PDF_DISK', 'local'),
+    ],
+
+    /* Command Center (T2-11): widget berat dimuat lazy dengan skeleton. Tes mematikannya lewat phpunit.xml. */
+    'dashboard' => [
+        'lazy_widgets' => (bool) env('QUIX_DASHBOARD_LAZY', true),
+    ],
 
     /* Circuit breaker gateway WhatsApp (T5-10): N gagal beruntun membuka sirkuit selama M menit (email jadi kanal). */
     'whatsapp' => [
@@ -81,11 +102,50 @@ return [
         'default_idr_per_usd' => (float) env('QUIX_DEFAULT_IDR_PER_USD', 16200),
     ],
 
+    /*
+     * Anggota tim untuk halaman Tentang (T6-01, T6-10). Diisi pemilik sebelum rilis, contoh:
+     * ['name' => 'Nama', 'role' => ['id' => 'Pendiri & Engineer', 'en' => 'Founder & Engineer'], 'bio' => ['id' => '...', 'en' => '...']].
+     * Bila kosong, bagian Tim tidak ditampilkan (bukan placeholder).
+     * Bisa diisi tanpa menyentuh kode lewat .env sebagai satu baris JSON, mis.
+     * QUIX_TEAM='[{"name":"Nama","role":{"id":"Pendiri","en":"Founder"},"bio":{"id":"...","en":"..."}}]'
+     */
+    'team' => (static function (): array {
+        $decoded = json_decode((string) env('QUIX_TEAM', '[]'), true);
+
+        return is_array($decoded) ? array_values(array_filter($decoded, 'is_array')) : [];
+    })(),
+
+    /*
+     * Cache konten etalase publik (T6-06): daftar case study di Home dan Works.
+     * Otomatis dibuang saat case study berubah; TTL hanya pengaman. 0 = mati.
+     */
+    'public_cache' => [
+        'ttl' => (int) env('QUIX_PUBLIC_CACHE_TTL', 600),
+    ],
+
     /* Kepatuhan UU PDP & dokumen legal publik (T6-08). */
     'legal' => [
         'terms_version' => env('QUIX_TERMS_VERSION', '2026.1'),
         'privacy_version' => env('QUIX_PRIVACY_VERSION', '2026.1'),
         'retention_years' => (int) env('QUIX_DATA_RETENTION_YEARS', 5),
         'dpo_email' => env('QUIX_DPO_EMAIL', 'privacy@quixcode.my.id'),
+
+        /*
+         * Bukti tinjauan ahli hukum (Gate Tahap 6). Isi SETELAH ahli hukum benar-benar meninjau, mis.
+         * QUIX_LEGAL_REVIEWER="Nama, Advokat", QUIX_LEGAL_REVIEWED_AT=2026-12-05 dan kedua versi yang ditinjau.
+         * Menaikkan versi dokumen membatalkan sign-off sampai versi baru ditinjau.
+         */
+        'review' => [
+            'reviewer' => env('QUIX_LEGAL_REVIEWER'),
+            'reviewed_at' => env('QUIX_LEGAL_REVIEWED_AT'),
+            'terms_version' => env('QUIX_LEGAL_REVIEWED_TERMS_VERSION'),
+            'privacy_version' => env('QUIX_LEGAL_REVIEWED_PRIVACY_VERSION'),
+        ],
+    ],
+
+    /* Bukti tinjauan pemilik atas konten publik (T6-10, Gate Tahap 6). Format tanggal YYYY-MM-DD. */
+    'content_review' => [
+        'reviewer' => env('QUIX_CONTENT_REVIEWER'),
+        'reviewed_at' => env('QUIX_CONTENT_REVIEWED_AT'),
     ],
 ];

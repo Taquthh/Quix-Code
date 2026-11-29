@@ -190,6 +190,8 @@ return [
         'project' => 'Proyek',
         'print_actions' => 'Aksi dokumen invoice',
         'save_pdf' => 'Cetak atau simpan sebagai PDF',
+        'download_pdf' => 'Unduh PDF',
+        'download_pdf_invoice' => 'Unduh PDF invoice :number',
         'document_footer' => 'Dokumen ini diterbitkan secara elektronik dan merupakan catatan tagihan proyek.',
         'company_npwp' => 'NPWP',
         'bank_details' => 'Tujuan pembayaran',

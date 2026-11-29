@@ -186,6 +186,7 @@ return [
     ],
 
     'legal' => [
+        'reviewed_by' => 'Ditinjau oleh :name pada :date',
         'version_label' => 'Versi dokumen: :version',
         'dpo_heading' => 'Kontak Penanggung Jawab Data & Retensi (UU PDP)',
         'dpo_body' => 'Untuk permintaan akses, ekspor, koreksi, atau penghapusan data pribadi sesuai Undang-Undang Pelindungan Data Pribadi, hubungi :email. Data transaksi disimpan selama :years tahun sesuai kewajiban audit dan perpajakan.',

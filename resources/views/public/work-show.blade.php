@@ -17,6 +17,8 @@
         </header>
 
         <div class="mt-8 space-y-8">
+            <x-public.cover :study="$study" :locale="$locale" :eager="true" class="rounded-2xl border border-slate-200" />
+
             <section class="space-y-3">
                 <h2 class="font-heading text-xl font-semibold text-slate-900">
                     {{ __('public.works.overview_heading') }}

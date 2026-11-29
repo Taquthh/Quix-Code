@@ -1,0 +1,12 @@
+/*
+ * Stylesheet khusus area publik (T6-06). Tanpa flux.css dan tanpa sumber Flux: halaman publik tidak
+ * memakai komponen Flux/Livewire, sehingga CSS yang memblokir render jauh lebih kecil (LCP).
+ * Font tetap lokal lewat @fontsource-variable (T0-03).
+ */
+@import "@fontsource-variable/outfit";
+@import "@fontsource-variable/plus-jakarta-sans";
+@import "tailwindcss" source(none);
+@import "./brand.css";
+
+@source '../views';
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';

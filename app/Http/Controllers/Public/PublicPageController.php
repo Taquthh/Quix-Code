@@ -9,9 +9,12 @@ use App\Http\Controllers\Controller;
 use App\Http\Middleware\SetLocale;
 use App\Models\CaseStudy;
 use App\Support\Money;
+use App\Support\PublicContentCache;
 use App\Support\PublicCurrencyEstimator;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Pagination\Paginator;
 use Illuminate\View\View;
 
 /** Pengendali halaman etalase publik bilingual (/id dan /en) beserta metadata SEO (T6-01, T6-03, T6-05, T6-08). */
@@ -73,11 +76,7 @@ class PublicPageController extends Controller
     public function home(Request $request, ?string $locale = null): View
     {
         $activeLocale = $this->resolveLocale($locale);
-        $featuredWorks = CaseStudy::query()
-            ->published()
-            ->latest('published_at')
-            ->limit(3)
-            ->get();
+        $featuredWorks = PublicContentCache::featuredWorks(3);
 
         return $this->renderView('public.home', [
             'locale' => $activeLocale,
@@ -106,10 +105,13 @@ class PublicPageController extends Controller
 
     public function works(string $locale): View
     {
-        $works = CaseStudy::query()
-            ->published()
-            ->latest('published_at')
-            ->paginate(9);
+        $perPage = 9;
+        $page = Paginator::resolveCurrentPage();
+        $data = PublicContentCache::worksPage($page, $perPage);
+        $works = new LengthAwarePaginator($data['items'], $data['total'], $perPage, $page, [
+            'path' => Paginator::resolveCurrentPath(),
+            'pageName' => 'page',
+        ]);
 
         return $this->renderView('public.works', [
             'locale' => $locale,

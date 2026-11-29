@@ -24,6 +24,7 @@
     $analyticsProvider = (string) config('services.analytics.provider', 'none');
     $analyticsDomain = (string) config('services.analytics.domain', '');
     $analyticsScript = (string) config('services.analytics.script_url', '');
+    $fontPreloads = \App\Support\FontPreload::files();
 @endphp
 <!DOCTYPE html>
 <html lang="{{ $activeLocale }}">
@@ -56,8 +57,15 @@
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 
-    {{-- Font Outfit + Plus Jakarta Sans dimuat lokal lewat @fontsource-variable di resources/css/app.css (T0-03, tanpa CDN). --}}
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    {{-- Font Outfit + Plus Jakarta Sans dimuat lokal lewat @fontsource-variable di resources/css/public.css (T0-03, tanpa CDN).
+         Subset latin di-preload agar teks tampil tanpa menunggu CSS selesai diurai (T6-06). --}}
+    @foreach ($fontPreloads as $fontFile)
+        <link rel="preload" href="{{ asset('build/'.$fontFile) }}" as="font" type="font/woff2" crossorigin>
+    @endforeach
+    @if ($captchaSiteKey !== '')
+        <link rel="preconnect" href="https://challenges.cloudflare.com">
+    @endif
+    @vite(['resources/css/public.css', 'resources/js/app.js'])
 
     @if ($captchaSiteKey !== '')
         <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>

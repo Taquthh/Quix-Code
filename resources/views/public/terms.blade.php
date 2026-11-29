@@ -7,6 +7,17 @@
             <p class="text-xs font-medium uppercase tracking-wider text-slate-500">
                 {{ __('public.legal.version_label', ['version' => config('quix.legal.terms_version', '2026.1')]) }}
             </p>
+            @php
+                $legalReview = \App\Support\ReviewSignoff::legal();
+            @endphp
+            @if ($legalReview['signed'])
+                <p class="text-xs text-slate-500">
+                    {{ __('public.legal.reviewed_by', [
+                        'name' => $legalReview['reviewer'],
+                        'date' => $legalReview['reviewed_at']?->translatedFormat('d F Y'),
+                    ]) }}
+                </p>
+            @endif
         </header>
 
         @php

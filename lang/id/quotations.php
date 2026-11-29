@@ -81,6 +81,11 @@ return [
         'utm_campaign' => 'Kampanye',
         'utm_count' => 'Lead',
         'utm_direct' => '(langsung / tanpa UTM)',
+        'view_label' => 'Tampilan prospek',
+        'view_list' => 'Daftar',
+        'view_board' => 'Pipeline',
+        'board_empty' => 'Belum ada prospek di tahap ini.',
+        'board_more' => 'Menampilkan :shown dari :total prospek. Gunakan tampilan daftar untuk melihat semuanya.',
     ],
 
     'negotiation' => [

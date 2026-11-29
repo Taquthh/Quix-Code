@@ -186,6 +186,7 @@ return [
     ],
 
     'legal' => [
+        'reviewed_by' => 'Reviewed by :name on :date',
         'version_label' => 'Document version: :version',
         'dpo_heading' => 'Data Protection Contact & Retention (PDP Law)',
         'dpo_body' => 'To request access, export, correction, or deletion of personal data under Indonesia Personal Data Protection Law, contact :email. Financial and contract records are retained for :years years for audit and tax compliance.',

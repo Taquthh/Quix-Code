@@ -54,6 +54,16 @@ return [
     */
     'queues' => ['critical', 'default', 'notifications', 'pdf'],
 
+    /* PDF dokumen (T2-06): disk privat tempat PDF invoice disimpan. */
+    'pdf' => [
+        'disk' => env('QUIX_PDF_DISK', 'local'),
+    ],
+
+    /* Command Center (T2-11): widget berat dimuat lazy dengan skeleton. Tes mematikannya lewat phpunit.xml. */
+    'dashboard' => [
+        'lazy_widgets' => (bool) env('QUIX_DASHBOARD_LAZY', true),
+    ],
+
     /* Circuit breaker gateway WhatsApp (T5-10): N gagal beruntun membuka sirkuit selama M menit (email jadi kanal). */
     'whatsapp' => [
         'breaker_threshold' => (int) env('QUIX_WHATSAPP_BREAKER_THRESHOLD', 3),
@@ -96,8 +106,22 @@ return [
      * Anggota tim untuk halaman Tentang (T6-01, T6-10). Diisi pemilik sebelum rilis, contoh:
      * ['name' => 'Nama', 'role' => ['id' => 'Pendiri & Engineer', 'en' => 'Founder & Engineer'], 'bio' => ['id' => '...', 'en' => '...']].
      * Bila kosong, bagian Tim tidak ditampilkan (bukan placeholder).
+     * Bisa diisi tanpa menyentuh kode lewat .env sebagai satu baris JSON, mis.
+     * QUIX_TEAM='[{"name":"Nama","role":{"id":"Pendiri","en":"Founder"},"bio":{"id":"...","en":"..."}}]'
      */
-    'team' => [],
+    'team' => (static function (): array {
+        $decoded = json_decode((string) env('QUIX_TEAM', '[]'), true);
+
+        return is_array($decoded) ? array_values(array_filter($decoded, 'is_array')) : [];
+    })(),
+
+    /*
+     * Cache konten etalase publik (T6-06): daftar case study di Home dan Works.
+     * Otomatis dibuang saat case study berubah; TTL hanya pengaman. 0 = mati.
+     */
+    'public_cache' => [
+        'ttl' => (int) env('QUIX_PUBLIC_CACHE_TTL', 600),
+    ],
 
     /* Kepatuhan UU PDP & dokumen legal publik (T6-08). */
     'legal' => [
@@ -105,5 +129,23 @@ return [
         'privacy_version' => env('QUIX_PRIVACY_VERSION', '2026.1'),
         'retention_years' => (int) env('QUIX_DATA_RETENTION_YEARS', 5),
         'dpo_email' => env('QUIX_DPO_EMAIL', 'privacy@quixcode.my.id'),
+
+        /*
+         * Bukti tinjauan ahli hukum (Gate Tahap 6). Isi SETELAH ahli hukum benar-benar meninjau, mis.
+         * QUIX_LEGAL_REVIEWER="Nama, Advokat", QUIX_LEGAL_REVIEWED_AT=2026-12-05 dan kedua versi yang ditinjau.
+         * Menaikkan versi dokumen membatalkan sign-off sampai versi baru ditinjau.
+         */
+        'review' => [
+            'reviewer' => env('QUIX_LEGAL_REVIEWER'),
+            'reviewed_at' => env('QUIX_LEGAL_REVIEWED_AT'),
+            'terms_version' => env('QUIX_LEGAL_REVIEWED_TERMS_VERSION'),
+            'privacy_version' => env('QUIX_LEGAL_REVIEWED_PRIVACY_VERSION'),
+        ],
+    ],
+
+    /* Bukti tinjauan pemilik atas konten publik (T6-10, Gate Tahap 6). Format tanggal YYYY-MM-DD. */
+    'content_review' => [
+        'reviewer' => env('QUIX_CONTENT_REVIEWER'),
+        'reviewed_at' => env('QUIX_CONTENT_REVIEWED_AT'),
     ],
 ];

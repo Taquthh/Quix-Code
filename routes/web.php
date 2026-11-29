@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\CsvExportController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\SearchController;
+use App\Http\Controllers\InvoicePdfController;
 use App\Http\Controllers\InvoicePrintController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\PaymentProofController;
@@ -72,6 +73,9 @@ Route::get('files/{file}', ProjectFileController::class)
 Route::get('invoices/{invoice}/print', InvoicePrintController::class)
     ->middleware(['auth', 'verified'])
     ->name('admin.invoices.print');
+Route::get('invoices/{invoice}/pdf', InvoicePdfController::class)
+    ->middleware(['auth', 'verified'])
+    ->name('admin.invoices.pdf');
 Route::get('quotations/{quotation}/print', QuotationPrintController::class)
     ->middleware(['auth', 'verified'])
     ->name('quotations.print');

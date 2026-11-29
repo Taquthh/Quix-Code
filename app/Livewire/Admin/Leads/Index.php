@@ -6,6 +6,7 @@ namespace App\Livewire\Admin\Leads;
 
 use App\Enums\ProjectStatus;
 use App\Models\Project;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 use Livewire\Attributes\Layout;
@@ -22,8 +23,15 @@ class Index extends Component
     /** Status yang dianggap prospek (sebelum harga disepakati). */
     public const PIPELINE = [ProjectStatus::Lead, ProjectStatus::Quoted, ProjectStatus::Negotiating];
 
+    /** Jumlah kartu maksimum per kolom di tampilan pipeline; sisanya lewat tampilan daftar. */
+    public const BOARD_LIMIT = 25;
+
     #[Url(except: '')]
     public string $status = '';
+
+    /** Tampilan: list (tabel berfilter) atau board (pipeline per status). */
+    #[Url(as: 'view', except: 'list')]
+    public string $display = 'list';
 
     public function updatingStatus(): void
     {
@@ -33,6 +41,42 @@ class Index extends Component
     public function mount(): void
     {
         Gate::authorize('admin');
+    }
+
+    public function setDisplay(string $display): void
+    {
+        Gate::authorize('admin');
+
+        $this->display = $display === 'board' ? 'board' : 'list';
+        $this->resetPage();
+    }
+
+    /**
+     * Pipeline per status (T2-10): satu query hitung + satu query kartu per kolom (tetap, tanpa N+1).
+     * Hanya baca: perpindahan status tetap lewat state machine di halaman negosiasi proyek.
+     *
+     * @return list<array{status: ProjectStatus, total: int, leads: Collection<int, Project>}>
+     */
+    private function board(int $adminId): array
+    {
+        $totals = Project::query()
+            ->whereIn('projects.status', array_map(fn (ProjectStatus $s) => $s->value, self::PIPELINE))
+            ->selectRaw('projects.status, count(*) as total')
+            ->groupBy('projects.status')
+            ->pluck('total', 'status');
+
+        return array_map(fn (ProjectStatus $column): array => [
+            'status' => $column,
+            'total' => (int) ($totals[$column->value] ?? 0),
+            'leads' => Project::query()
+                ->where('projects.status', $column->value)
+                ->with(['client:id,name', 'latestQuotation'])
+                ->withCount(['orderChats as unread_chats_count' => fn ($q) => $q->whereNull('read_at')->where('sender_id', '!=', $adminId)])
+                ->orderByDesc('projects.created_at')
+                ->orderByDesc('projects.id')
+                ->limit(self::BOARD_LIMIT)
+                ->get(),
+        ], self::PIPELINE);
     }
 
     /**
@@ -71,17 +115,27 @@ class Index extends Component
         $adminId = auth()->id();
         $status = ProjectStatus::tryFrom($this->status);
 
-        $leads = Project::query()
-            ->whereIn('projects.status', array_map(fn (ProjectStatus $s) => $s->value, self::PIPELINE))
-            ->when(in_array($status, self::PIPELINE, true), fn ($query) => $query->where('projects.status', $status->value))
-            ->with(['client:id,name', 'latestQuotation'])
-            ->withCount(['orderChats as unread_chats_count' => fn ($q) => $q->whereNull('read_at')->where('sender_id', '!=', $adminId)])
-            ->orderByDesc('projects.created_at')
-            ->orderByDesc('projects.id')
-            ->paginate(10);
+        $display = $this->display === 'board' ? 'board' : 'list';
+        $leads = null;
+        $board = null;
+
+        if ($display === 'board') {
+            $board = $this->board((int) $adminId);
+        } else {
+            $leads = Project::query()
+                ->whereIn('projects.status', array_map(fn (ProjectStatus $s) => $s->value, self::PIPELINE))
+                ->when(in_array($status, self::PIPELINE, true), fn ($query) => $query->where('projects.status', $status->value))
+                ->with(['client:id,name', 'latestQuotation'])
+                ->withCount(['orderChats as unread_chats_count' => fn ($q) => $q->whereNull('read_at')->where('sender_id', '!=', $adminId)])
+                ->orderByDesc('projects.created_at')
+                ->orderByDesc('projects.id')
+                ->paginate(10);
+        }
 
         return view('livewire.admin.leads.index', [
+            'display' => $display,
             'leads' => $leads,
+            'board' => $board,
             'utmSummary' => $this->utmSummary(),
             'statuses' => self::PIPELINE,
         ])->title(__('quotations.leads.title'));

@@ -15,6 +15,9 @@ class DatabaseSeeder extends Seeder
 
         if (app()->environment(['local', 'testing'])) {
             $this->call(DemoSeeder::class);
+            // Tiga studi kasus dwibahasa agar etalase publik tidak kosong saat pengembangan (T6-10).
+            // Produksi: jalankan manual `db:seed --class=PublicPortfolioSeeder` setelah pemilik menyetujui isinya.
+            $this->call(PublicPortfolioSeeder::class);
         }
     }
 }

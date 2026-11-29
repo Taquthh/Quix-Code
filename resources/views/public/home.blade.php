@@ -149,6 +149,7 @@
                     @foreach ($featuredWorks as $work)
                         <article class="flex flex-col justify-between rounded-2xl border border-slate-200 bg-slate-50/70 p-6 transition hover:border-emerald-300 hover:bg-white">
                             <div class="space-y-3">
+                                <x-public.cover :study="$work" :locale="$locale" class="mb-1 rounded-xl" />
                                 <h3 class="font-heading text-lg font-semibold text-slate-900">
                                     <a href="{{ route('public.works.show', ['locale' => $locale, 'slug' => $work->slug]) }}" class="hover:text-emerald-700">
                                         {{ $work->localized('title', $locale) }}

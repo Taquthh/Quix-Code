@@ -35,3 +35,17 @@ APP_KEY, kata sandi DB, token GitHub, token WhatsApp, kunci kurs: ganti di penye
 2. `php artisan migrate --force && php artisan db:seed --class=ProductionSeeder --force`
 3. Login admin pertama: wajib ganti kata sandi, lalu aktifkan 2FA. Aman dijalankan ulang (idempoten).
 4. Hapus `QUIX_ADMIN_PASSWORD` dari `.env` setelah seeding.
+
+
+## Gate Tahap 6 (area publik)
+
+Urutan di staging/produksi setelah `npm run build` dan `php artisan migrate`:
+
+1. `php artisan images:webp` — buat pendamping WebP untuk sampul case study.
+2. Isi `QUIX_TEAM`, lalu seed studi kasus bila perlu: `php artisan db:seed --class=PublicPortfolioSeeder` (hanya setelah pemilik menyetujui isinya).
+3. Setelah ahli hukum benar-benar meninjau, isi `QUIX_LEGAL_*` (nama, tanggal YYYY-MM-DD, versi S&K dan Privasi yang ditinjau). Menaikkan `QUIX_TERMS_VERSION`/`QUIX_PRIVACY_VERSION` membatalkan sign-off. Setelah pemilik meninjau konten, isi `QUIX_CONTENT_*`.
+4. `php artisan public:audit --external` — tautan mati dan placeholder (eksternal butuh internet).
+5. `npm run perf -- --base=https://<staging>` — Lighthouse mobile >= 90, LCP < 2,5 dtk, CLS <= 0,1; membuat `docs/performance-report.md`.
+6. `php artisan release:check` — harus LULUS semua; lalu tag `v1.1.0`.
+
+Yang tetap manual: tinjauan hukum itu sendiri, validator sitemap/hreflang eksternal, dan uji kirim form di staging.

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Contracts\InvoicePdfRenderer;
 use App\Contracts\WhatsappGateway;
 use App\Events\DownPaymentInvoiceIssued;
 use App\Events\InvoiceIssued;
@@ -31,6 +32,7 @@ use App\Policies\QuotationPolicy;
 use App\Policies\TicketPolicy;
 use App\Services\Notifier;
 use App\Services\OpsAlerts;
+use App\Services\Pdf\DompdfInvoiceRenderer;
 use App\Services\Whatsapp\HttpWhatsappGateway;
 use App\Services\Whatsapp\LogWhatsappGateway;
 use Carbon\CarbonImmutable;
@@ -52,6 +54,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        $this->app->bind(InvoicePdfRenderer::class, DompdfInvoiceRenderer::class);
+
         $this->app->bind(WhatsappGateway::class, fn () => match (config('services.whatsapp.driver')) {
             'http' => new HttpWhatsappGateway,
             default => new LogWhatsappGateway,

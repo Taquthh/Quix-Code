@@ -81,6 +81,11 @@ return [
         'utm_campaign' => 'Campaign',
         'utm_count' => 'Leads',
         'utm_direct' => '(direct / no UTM)',
+        'view_label' => 'Lead view',
+        'view_list' => 'List',
+        'view_board' => 'Pipeline',
+        'board_empty' => 'No leads at this stage.',
+        'board_more' => 'Showing :shown of :total leads. Use the list view to see them all.',
     ],
 
     'negotiation' => [

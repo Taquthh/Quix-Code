@@ -6,6 +6,9 @@ dan versi mengikuti tag rilis pada blueprint (v0.0.1 untuk Tahap 0, dst.).
 ## [Unreleased]
 
 ### Ditambahkan
+- Tahap 1 ditutup: log audit append-only (`ActivityLog` + `AppendOnlyBuilder`) dan trait `Auditable` untuk nominal invoice, pembayaran, dan total quotation (T1-10).
+- Tes arsitektur Pest: tanpa `dd`/`dump`/`ray`, `strict_types` di `app/`, factory, dan seeder (T1-12).
+- `ProductionSeeder`: admin pertama, pengaturan bawaan (PPN 11%), template notifikasi; idempoten. Kolom `users.must_change_password` dan middleware `RequirePasswordChange` (T1-13).
 - Komponen dasar `x-button`, `x-input`, `x-alert`, `x-skeleton`; state `loading` dan `error` pada `x-table` (T0-05).
 - Halaman `/styleguide` (hanya local/testing) dengan state normal/kosong/loading/error dan uji teks 3x lebih panjang (T0-12).
 - Tes paritas bahasa ID/EN dan pemeriksa teks hardcode di Blade (T0-11).

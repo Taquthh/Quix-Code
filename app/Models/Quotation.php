@@ -1,7 +1,11 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Models;
 
+use App\Concerns\Auditable;
+use App\Enums\ActivityAction;
 use App\Enums\Currency;
 use App\Enums\QuotationStatus;
 use App\Enums\UserRole;
@@ -18,7 +22,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Quotation extends Model
 {
-    use HasFactory, HasUlids;
+    use Auditable, HasFactory, HasUlids;
 
     protected $fillable = [
         'project_id', 'version', 'currency', 'subtotal', 'operational_cost',
@@ -31,6 +35,12 @@ class Quotation extends Model
 
     /** Pengingat dikirim saat sisa masa berlaku tinggal sekian hari atau kurang (T3-06). */
     public const REMINDER_DAYS = 3;
+
+    /** @return array<string, ActivityAction> */
+    protected function auditedAttributes(): array
+    {
+        return ['total' => ActivityAction::QuotationTotalChanged];
+    }
 
     protected function casts(): array
     {

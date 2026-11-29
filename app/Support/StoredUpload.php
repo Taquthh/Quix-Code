@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Support;
 
 /** Hasil penyimpanan aman: nilai inilah yang boleh dicatat ke database. */

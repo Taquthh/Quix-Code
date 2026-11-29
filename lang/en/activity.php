@@ -40,5 +40,8 @@ return [
         'invoice_reminded' => 'Invoice reminder sent',
         'ticket_sla_breached' => 'Ticket passed its reply deadline',
         'notification_template_updated' => 'Notification template updated',
+        'invoice_amount_changed' => 'Invoice amount changed',
+        'payment_amount_changed' => 'Payment amount changed',
+        'quotation_total_changed' => 'Quotation total changed',
     ],
 ];

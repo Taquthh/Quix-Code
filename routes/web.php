@@ -17,6 +17,7 @@ use App\Http\Controllers\QuotationPrintController;
 use App\Http\Controllers\TicketScreenshotController;
 use App\Http\Controllers\Webhooks\GithubWebhookController;
 use App\Http\Middleware\RequireAdminTwoFactor;
+use App\Http\Middleware\RequirePasswordChange;
 use App\Livewire\Admin\Activity\Index as ActivityIndex;
 use App\Livewire\Admin\Billing\Index as BillingIndex;
 use App\Livewire\Admin\Leads\Index as LeadsIndex;
@@ -98,7 +99,7 @@ Route::middleware(['auth', 'verified'])->get('dashboard', function () {
 })->name('dashboard');
 
 // Area kerja internal: admin & staf.
-Route::middleware(['auth', 'verified', 'can:access-internal', RequireAdminTwoFactor::class])
+Route::middleware(['auth', 'verified', 'can:access-internal', RequirePasswordChange::class, RequireAdminTwoFactor::class])
     ->prefix('admin')
     ->name('admin.')
     ->group(function () {

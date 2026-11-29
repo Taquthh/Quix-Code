@@ -1,0 +1,4 @@
+# Tambahkan ke .env.example (T1-13)
+QUIX_ADMIN_NAME="Admin Quix"
+QUIX_ADMIN_EMAIL=
+QUIX_ADMIN_PASSWORD=

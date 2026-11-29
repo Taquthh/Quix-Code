@@ -15,6 +15,17 @@ return [
     'whatsapp_consent_version' => env('QUIX_WHATSAPP_CONSENT_VERSION', '1'),
 
     /*
+    | Admin pertama untuk `db:seed --class=ProductionSeeder` (T1-13). Hanya dipakai bila belum ada admin.
+    | Kata sandi opsional: bila kosong, seeder membuat kata sandi acak dan menampilkannya sekali di konsol.
+    | Akun ini wajib mengganti kata sandi dan mengaktifkan 2FA saat login pertama.
+    */
+    'first_admin' => [
+        'name' => env('QUIX_ADMIN_NAME', 'Admin Quix'),
+        'email' => env('QUIX_ADMIN_EMAIL'),
+        'password' => env('QUIX_ADMIN_PASSWORD'),
+    ],
+
+    /*
     | Kontak dukungan yang tampil di halaman Bantuan portal (T4-13). Kosongkan bila tidak dipakai;
     | chat proyek tetap menjadi kanal utama. WhatsApp berupa nomor internasional tanpa tanda plus, mis. 628123456789.
     */

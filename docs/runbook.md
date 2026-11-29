@@ -27,3 +27,11 @@ Setelah mengubah CSS/JS: `npm run build`. Jangan commit `public/build` maupun `p
 
 ## Rotasi rahasia
 APP_KEY, kata sandi DB, token GitHub, token WhatsApp, kunci kurs: ganti di penyedia, perbarui `.env` server, `php artisan config:clear`, catat tanggal di log keputusan blueprint.
+
+
+## Seeder produksi (T1-13)
+
+1. Isi di `.env`: `QUIX_ADMIN_EMAIL` (wajib), `QUIX_ADMIN_NAME`, `QUIX_ADMIN_PASSWORD` (opsional; kosong = acak, tampil sekali di konsol).
+2. `php artisan migrate --force && php artisan db:seed --class=ProductionSeeder --force`
+3. Login admin pertama: wajib ganti kata sandi, lalu aktifkan 2FA. Aman dijalankan ulang (idempoten).
+4. Hapus `QUIX_ADMIN_PASSWORD` dari `.env` setelah seeding.
